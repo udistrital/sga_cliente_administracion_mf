@@ -18,8 +18,17 @@
           "builder": "@angular-builders/custom-webpack:browser",
           "options": {
             "allowedCommonJsDependencies": [
-              "lodash"
-           ],
+              "lodash",
+              "sweetalert2",
+              "file-saver",
+              "papaparse",
+              "!../node_modules/style-loader/dist/runtime/injectStylesIntoStyleTag.js",
+              "!../node_modules/style-loader/dist/runtime/insertBySelector.js",
+              "!../node_modules/style-loader/dist/runtime/insertStyleElement.js",
+              "!../node_modules/style-loader/dist/runtime/setAttributesWithoutAttributes.js",
+              "!../node_modules/style-loader/dist/runtime/styleDomAPI.js",
+              "!../node_modules/style-loader/dist/runtime/styleTagTransform.js"
+            ],
             "outputPath": "dist",
             "index": "src/index.html",
             "main": "src/main.single-spa.ts",
@@ -91,6 +100,9 @@
         },
         "serve": {
           "builder": "@angular-builders/custom-webpack:dev-server",
+          "options": {
+            "servePath": "/"
+          },
           "configurations": {
             "production": {
               "buildTarget": "mf-tipo-inscripcion:build:production"
