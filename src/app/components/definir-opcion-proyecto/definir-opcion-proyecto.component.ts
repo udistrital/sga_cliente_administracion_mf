@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { ParametrosService } from '../../services/parametros.service';
 import { PopUpManager } from '../../managers/popUpManager';
 import { TranslateService } from '@ngx-translate/core';
+import { PermisosService } from '../../services/permisos.service';
 
 @Component({
     selector: 'udistrital-definir-opcion-proyecto',
@@ -17,14 +18,17 @@ export class DefinirOpcionProyectoComponent implements OnInit{
   annos: any[] = [];
   opcionesList = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'];
   parametro_id: any;
+  puedeDefinir: boolean = false;
 
   constructor(
     private parametrosService: ParametrosService,
     private popUpManager: PopUpManager,
     private translate: TranslateService,
+    private permisosService: PermisosService,
   ) { }
 
   async ngOnInit() {
+    this.permisosService.tienePermiso('Definir_Opcion_Proyecto').then(puedeDefinir => this.puedeDefinir = puedeDefinir);
     //Cargar el parametro con el "CodigoAbreviacion": "OPREGRADO"
     const oPregrado: any = await this.recuperarParametroOPregrado(); 
     this.parametro_id = oPregrado[0].Id;

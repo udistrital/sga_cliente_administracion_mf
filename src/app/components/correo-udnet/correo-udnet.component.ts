@@ -13,6 +13,7 @@ import { TercerosService } from '../../services/terceros.service';
 import { Observable, firstValueFrom, forkJoin, of } from 'rxjs';
 import { mergeMap, map, switchMap } from 'rxjs/operators';
 import { MatDialog } from '@angular/material/dialog';
+import { PermisosService } from '../../services/permisos.service';
 /* import { SgaMidService } from '../../services/sga_mid.service'; */
 
 interface Element {
@@ -61,6 +62,8 @@ export class CorreoUdnetComponent implements OnInit {
   private estadoDesconocido: EstadoSolicitudVista = { id: 0, icono: 'help_outline', clase: 'estado-otro', etiqueta: '' };
   aspirantes$!: Observable<any[]>;
   solicitudSeleccionada: any = null;
+  puedeCargarListado: boolean = false;
+  puedeConfirmarGestion: boolean = false;
 
   dataSource!: MatTableDataSource<any>;
   dataSource2!: MatTableDataSource<any>;
@@ -87,10 +90,13 @@ export class CorreoUdnetComponent implements OnInit {
     private inscripcionService: InscripcionService,
     private oikosService: OikosService,
     private terceroService: TercerosService,
+    private permisosService: PermisosService,
     /* private sgamidService: SgaMidService, */
   ) { }
 
   ngOnInit(): void {
+    this.permisosService.tienePermiso('Cargar_Listado_Correos').then(puede => this.puedeCargarListado = puede);
+    this.permisosService.tienePermiso('Confirmar_Gestion_Correos').then(puede => this.puedeConfirmarGestion = puede);
     this.initForm();
     this.loadData();
     this.periodo= 27;
