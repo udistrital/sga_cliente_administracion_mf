@@ -120,11 +120,13 @@
             <mat-icon>download</mat-icon>
             {{ "solicitudes_correos.descargar_listado" | translate }}
           </button>
-          <button mat-stroked-button class="boton-cargar" (click)="inputFile.click()">
-            <mat-icon>upload_file</mat-icon>
-            {{ "solicitudes_correos.cargar_listado" | translate }}
-          </button>
-          <input #inputFile type="file" (change)="cargarCSV($event)" accept=".csv" hidden>
+          @if (puedeCargarListado) {
+            <button mat-stroked-button class="boton-cargar" (click)="inputFile.click()">
+              <mat-icon>upload_file</mat-icon>
+              {{ "solicitudes_correos.cargar_listado" | translate }}
+            </button>
+            <input #inputFile type="file" (change)="cargarCSV($event)" accept=".csv" hidden>
+          }
         </div>
       </div>
 
@@ -197,10 +199,12 @@
             <mat-icon>arrow_back</mat-icon>
             {{ "GLOBAL.regresar" | translate }}
           </button>
-          <button mat-flat-button color="primary" (click)="confirmarGestion()">
-            <mat-icon>task_alt</mat-icon>
-            {{ "solicitudes_correos.confirmar_gestion" | translate }}
-          </button>
+          @if (puedeConfirmarGestion) {
+            <button mat-flat-button color="primary" (click)="confirmarGestion()">
+              <mat-icon>task_alt</mat-icon>
+              {{ "solicitudes_correos.confirmar_gestion" | translate }}
+            </button>
+          }
         </div>
       }
     </div>
