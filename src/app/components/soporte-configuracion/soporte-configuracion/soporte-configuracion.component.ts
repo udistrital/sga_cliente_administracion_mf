@@ -8,6 +8,7 @@ import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { PopUpManager } from '../../../managers/popUpManager';
 import { TranslateService } from '@ngx-translate/core';
+import { PermisosService } from '../../../services/permisos.service';
 
 @Component({
     selector: 'app-soporte-configuracion',
@@ -25,6 +26,7 @@ export class SoporteConfiguracionComponent {
   folderTagtoReload!: string;
   dataSource = new MatTableDataSource<any>
   columns = ["orden", "convocatoria", "generacion", "usuario", "+"]
+  puedeGenerar: boolean = false;
 
 
 
@@ -33,9 +35,11 @@ export class SoporteConfiguracionComponent {
     private admisionServices: SgaAdmisionesMid,
     private popUpManager: PopUpManager,
     private translate: TranslateService,
+    private permisosService: PermisosService,
   ) { }
 
   ngOnInit() {
+    this.permisosService.tienePermiso('Generar_Soporte_Configuracion').then(puedeGenerar => this.puedeGenerar = puedeGenerar);
     this.dataSource = new MatTableDataSource([{ orden: 1, convocatoria: "2024-1", generacion: "2021", usuario: "admin" }])
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;

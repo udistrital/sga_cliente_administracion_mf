@@ -8,6 +8,7 @@ import { Output, EventEmitter } from '@angular/core';
 import { InscripcionService } from '../../services/inscripcion.service';
 import { TranslateService, LangChangeEvent } from '@ngx-translate/core';
 import { PopUpManager } from '../../managers/popUpManager';
+import { PermisosService } from '../../services/permisos.service';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 
@@ -28,6 +29,9 @@ export class ListTipoInscripcionComponent implements OnInit {
   @ViewChild(MatSort) sort!: MatSort;
 
   showInactives: boolean = true;
+  puedeCrear: boolean = false;
+  puedeEditar: boolean = false;
+  puedeInactivar: boolean = false;
 
   datos: any[] = []
 
@@ -41,12 +45,16 @@ export class ListTipoInscripcionComponent implements OnInit {
     private translate: TranslateService,
     private inscripcionService: InscripcionService,
     private popUpManager: PopUpManager,
+    private permisosService: PermisosService,
   ) {
     this.translate.onLangChange.subscribe((event: LangChangeEvent) => {
     });
   }
 
   async ngOnInit() {
+    this.permisosService.tienePermiso('Crear_Tipo_Inscripcion').then(puedeCrear => this.puedeCrear = puedeCrear);
+    this.permisosService.tienePermiso('Editar_Tipo_Inscripcion').then(puedeEditar => this.puedeEditar = puedeEditar);
+    this.permisosService.tienePermiso('Inactivar_Tipo_Inscripcion').then(puedeInactivar => this.puedeInactivar = puedeInactivar);
     await this.loadData();
   }
 
