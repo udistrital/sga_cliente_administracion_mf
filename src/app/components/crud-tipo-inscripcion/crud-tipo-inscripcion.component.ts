@@ -1,6 +1,5 @@
-import { Component, Input, Output, EventEmitter, HostBinding } from '@angular/core';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
 import { InscripcionService } from '../../services/inscripcion.service';
 import { TranslateService } from '@ngx-translate/core';
 import { PopUpManager } from '../../managers/popUpManager';
@@ -29,19 +28,11 @@ export class CrudTipoInscripcionComponent {
     this.loadTipoInscripcion();
   }
 
-  @Input() embebido = false;
-
-  @HostBinding('class.tarjeta')
-  get esTarjeta(): boolean {
-    return !this.embebido;
-  }
-
   @Output() eventChange = new EventEmitter();
   @Output() cancelar = new EventEmitter<void>();
 
   constructor(
     private fb: FormBuilder,
-    private router: Router,
     private translate: TranslateService,
     private inscripcionService: InscripcionService,
     private projectService: ProyectoAcademicoService,
@@ -91,11 +82,7 @@ export class CrudTipoInscripcionComponent {
   }
 
   onCancelar(): void {
-    if (this.embebido) {
-      this.cancelar.emit();
-      return;
-    }
-    this.router.navigateByUrl(this.router.url.replace(/crear$/, 'lista'));
+    this.cancelar.emit();
   }
 
   guardar(): void {
