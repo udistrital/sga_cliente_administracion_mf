@@ -102,7 +102,7 @@
         }
         @if (cambiotab) {
           <mat-tab label="{{ 'GLOBAL.formulario' | translate }}">
-            <udistrital-crud-tipo-inscripcion [tipo_periodo_id]="uid" [embebido]="true" (eventChange)="onChange($event)" (cancelar)="activetab()"></udistrital-crud-tipo-inscripcion>
+            <udistrital-crud-tipo-inscripcion [tipo_periodo_id]="uid" (eventChange)="onChange($event)" (cancelar)="activetab()"></udistrital-crud-tipo-inscripcion>
           </mat-tab>
         }
       </mat-tab-group>
