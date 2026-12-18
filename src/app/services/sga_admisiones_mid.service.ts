@@ -15,7 +15,7 @@ const path = environment.SGA_ADMISIONES_MID;
 
 export class SgaAdmisionesMid {
 
-  constructor(private requestManager: RequestManager, private http: HttpClient) {
+  constructor(private readonly requestManager: RequestManager, private readonly http: HttpClient) {
     this.requestManager.setPath('SGA_ADMISIONES_MID');
   }
 

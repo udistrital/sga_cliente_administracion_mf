@@ -8,7 +8,7 @@ export class PaginatorIntl extends MatPaginatorIntl {
 
   private ofLabel = 'of';
 
-  constructor(private translate: TranslateService) {
+  constructor(private readonly translate: TranslateService) {
     super();
     merge(this.translate.onLangChange, this.translate.onDefaultLangChange)
       .subscribe(() => this.translateLabels());

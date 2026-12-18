@@ -9,8 +9,8 @@ import { TranslateService } from '@ngx-translate/core';
 })
 export class PopUpManager {
   constructor(
-    private snackBar: MatSnackBar,
-    private translate: TranslateService
+    private readonly snackBar: MatSnackBar,
+    private readonly translate: TranslateService
   ) { }
 
   showToast(message: string, duration: number = 3000) {
@@ -102,10 +102,6 @@ export class PopUpManager {
       cancelButtonText: this.translate.instant('GLOBAL.cancelar'),
       preConfirm: () => {
         const results: any = {};
-        form.ids.forEach(id => {
-          const element = <HTMLInputElement>Swal.getPopup()!.querySelector('#' + id);
-          //  results[id] = element.value;
-        });
         return results;
       },
     });

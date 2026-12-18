@@ -10,7 +10,7 @@ import { RequestManager } from '../managers/requestManager';
 })
 export class SolicitudesCorreosService {
 
-  constructor(private requestManager: RequestManager) {
+  constructor(private readonly requestManager: RequestManager) {
     this.requestManager.setPath('SOLICITUDES_ADMINISTRACION');
   }
 

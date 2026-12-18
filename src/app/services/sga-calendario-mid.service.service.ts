@@ -6,7 +6,7 @@ import { RequestManager } from '../managers/requestManager';
 })
 export class SgaCalendarioMidServiceService {
   
-  constructor(private requestManager: RequestManager) {
+  constructor(private readonly requestManager: RequestManager) {
     this.requestManager.setPath('CALENDARIO_MID_SERVICE');
   }
   get(endpoint: string) {

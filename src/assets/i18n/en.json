@@ -47,7 +47,8 @@
     "criteriosSubcritrios": "Criteria and Subcriteria",
     "criterio": "Criterion",
     "subcriterio": "Subcriterion",
-    "codigo_abreviacion": "Abbreviation Code"
+    "codigo_abreviacion": "Abbreviation Code",
+    "documento_no_visible": "The document cannot be displayed in this browser."
   },
   "inscripcion": {
     "info_basica": "Basic Information",

@@ -47,7 +47,8 @@
     "criteriosSubcritrios": "Criterios y Subcriterios",
     "criterio": "Criterio",
     "subcriterio": "Subcriterio",
-    "codigo_abreviacion": "Código abreviación"
+    "codigo_abreviacion": "Código abreviación",
+    "documento_no_visible": "No se puede mostrar el documento en este navegador."
   },
   "inscripcion": {
     "info_basica": "Información básica",

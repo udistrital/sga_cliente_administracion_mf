@@ -1,5 +1,5 @@
-import { Component, Input, ViewChild, } from '@angular/core';
-import { MatDialog, MatDialogConfig } from '@angular/material/dialog';
+import { Component, ViewChild } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
 import { MatTableDataSource } from '@angular/material/table';
 import { VisualizarSoporteDocumento } from '../visualizar-soporte/visualizar-soporte.component';
 import { SgaAdmisionesMid } from '../../../services/sga_admisiones_mid.service';
@@ -31,11 +31,11 @@ export class SoporteConfiguracionComponent {
 
 
   constructor(
-    private dialog: MatDialog,
-    private admisionServices: SgaAdmisionesMid,
-    private popUpManager: PopUpManager,
-    private translate: TranslateService,
-    private permisosService: PermisosService,
+    private readonly dialog: MatDialog,
+    private readonly admisionServices: SgaAdmisionesMid,
+    private readonly popUpManager: PopUpManager,
+    private readonly translate: TranslateService,
+    private readonly permisosService: PermisosService,
   ) { }
 
   ngOnInit() {
@@ -74,17 +74,17 @@ export class SoporteConfiguracionComponent {
   recuperarSoporte() {
     return new Promise((resolve, reject) => {
       this.admisionServices.get("admision/soporte/40/2").subscribe((res: any) => {
-        if (res.Status == 200 && res.Success == true) {
+        if (res.Status == 200 && res.Success) {
           resolve(res);
         } else {
           this.popUpManager.showErrorToast(this.translate.instant('ERROR.general'));
-          reject(false);
+          reject(new Error('No se pudo completar recuperarSoporte'));
         }
       },
         (error: any) => {
           console.error(error);
           this.popUpManager.showErrorToast(this.translate.instant('ERROR.general'));
-          reject(error);
+          reject(new Error('Falló la petición de recuperarSoporte', { cause: error }));
         });
     });
   }

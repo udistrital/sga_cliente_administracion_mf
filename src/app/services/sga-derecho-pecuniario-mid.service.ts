@@ -6,7 +6,7 @@ import { RequestManager } from '../managers/requestManager';
 })
 export class SgaDerechoPecuniarioMidService {
 
-  constructor(private requestManager: RequestManager) {}
+  constructor(private readonly requestManager: RequestManager) {}
 
   get(endpoint: string) {
     this.requestManager.setPath('SGA_DERECHO_PECUNARIO_MID');

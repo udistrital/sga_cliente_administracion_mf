@@ -1,8 +1,5 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, Output, EventEmitter } from '@angular/core';
 import { MatTableDataSource } from '@angular/material/table';
-import { FormBuilder, FormGroup } from '@angular/forms';
-import { Router } from '@angular/router';
-import { Output, EventEmitter } from '@angular/core';
 
 //import { LocalDataSource } from 'ng2-smart-table';
 import { InscripcionService } from '../../services/inscripcion.service';
@@ -42,10 +39,10 @@ export class ListTipoInscripcionComponent implements OnInit {
 
 
   constructor(
-    private translate: TranslateService,
-    private inscripcionService: InscripcionService,
-    private popUpManager: PopUpManager,
-    private permisosService: PermisosService,
+    private readonly translate: TranslateService,
+    private readonly inscripcionService: InscripcionService,
+    private readonly popUpManager: PopUpManager,
+    private readonly permisosService: PermisosService,
   ) {
     this.translate.onLangChange.subscribe((event: LangChangeEvent) => {
     });
@@ -76,21 +73,21 @@ export class ListTipoInscripcionComponent implements OnInit {
             resolve(res);
           } else {
             this.popUpManager.showErrorAlert(this.translate.instant('inscripcion.error_tipo_inscripcion'));
-            reject([]);
+            reject(new Error('No se pudo completar recuperarTiposInscripcion'));
           }
         },
         (error: any) => {
           console.error(error);
           //this.loading = false;
           this.popUpManager.showErrorAlert(this.translate.instant('inscripcion.error_tipo_inscripcion'));
-          reject([]);
+          reject(new Error('No se pudo completar recuperarTiposInscripcion'));
         }
       );
     });
   }
 
   cargarDatosTabla(datosCargados: any[]): void {
-    let datos = this.showInactives ? datosCargados : datosCargados.filter(d => d.Activo == true);
+    let datos = this.showInactives ? datosCargados : datosCargados.filter(d => d.Activo);
     this.source = new MatTableDataSource(datos);
     this.source.paginator = this.paginator;
     this.source.sort = this.sort;
@@ -102,7 +99,7 @@ export class ListTipoInscripcionComponent implements OnInit {
   }
 
   async onEdit(event: any) {
-    if (event && event.Id) {
+    if (event?.Id) {
       this.uid = event.Id;
       await this.activetab();
     } else {
@@ -132,7 +129,7 @@ export class ListTipoInscripcionComponent implements OnInit {
             NumeroOrden: event.NumeroOrden,
           }
 
-          const actualizacion: any = await this.actualizarTipoInscripcion(tipoInscripcion);
+          await this.actualizarTipoInscripcion(tipoInscripcion);
           await this.loadData();
         }
       });
@@ -149,7 +146,7 @@ export class ListTipoInscripcionComponent implements OnInit {
             console.error(error);
             //this.loading = false;
             this.popUpManager.showErrorAlert(this.translate.instant('tipo_inscripcion.tipo_inscripcion_deshabilitado_error'));
-            reject(false);
+            reject(new Error('No se pudo completar actualizarTipoInscripcion'));
           }
         );
     });

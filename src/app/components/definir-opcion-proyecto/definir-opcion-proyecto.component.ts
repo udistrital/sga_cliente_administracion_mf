@@ -21,10 +21,10 @@ export class DefinirOpcionProyectoComponent implements OnInit{
   puedeDefinir: boolean = false;
 
   constructor(
-    private parametrosService: ParametrosService,
-    private popUpManager: PopUpManager,
-    private translate: TranslateService,
-    private permisosService: PermisosService,
+    private readonly parametrosService: ParametrosService,
+    private readonly popUpManager: PopUpManager,
+    private readonly translate: TranslateService,
+    private readonly permisosService: PermisosService,
   ) { }
 
   async ngOnInit() {
@@ -34,8 +34,8 @@ export class DefinirOpcionProyectoComponent implements OnInit{
     this.parametro_id = oPregrado[0].Id;
     // Cargar los niveles académicos
     const niveles: any = await this.recuperarNivelesAcademicos();
-    for (let i = 0; i < niveles.length; i++) {
-      this.annos.push(niveles[i]);
+    for (const nivel of niveles) {
+      this.annos.push(nivel);
     }
   }
 
@@ -47,7 +47,7 @@ export class DefinirOpcionProyectoComponent implements OnInit{
         (error: any) => {
           console.error(error);
           this.popUpManager.showErrorToast(this.translate.instant('ERROR.general'));
-          reject(error);
+          reject(new Error('Falló la petición de recuperarNivelesAcademicos', { cause: error }));
         });
     });
   }
@@ -60,7 +60,7 @@ export class DefinirOpcionProyectoComponent implements OnInit{
         (error: any) => {
           console.error(error);
           this.popUpManager.showErrorToast(this.translate.instant('ERROR.general'));
-          reject(error);
+          reject(new Error('Falló la petición de recuperarParametroOPregrado', { cause: error }));
         });
     });
   }
@@ -72,13 +72,13 @@ export class DefinirOpcionProyectoComponent implements OnInit{
           resolve(res.Data);
         } else {
           this.popUpManager.showErrorToast(this.translate.instant('ERROR.general'));
-          reject(false);
+          reject(new Error('No se pudo completar recuperarNivelParametro'));
         }
       },
         (error: any) => {
           console.error(error);
           this.popUpManager.showErrorToast(this.translate.instant('ERROR.general'));
-          reject(error);
+          reject(new Error('Falló la petición de recuperarNivelParametro', { cause: error }));
         });
     });
   }
@@ -162,19 +162,19 @@ export class DefinirOpcionProyectoComponent implements OnInit{
   actualizarParametroPeriodo(body: any) {
     return new Promise((resolve, reject) => {
       this.parametrosService.put('parametro_periodo', body).subscribe((res: any) => {
-        const r = <any>res;
+        const r = res;
         if (r !== null && r.Type !== 'error') {
           this.popUpManager.showSuccessAlert(this.translate.instant('opcion.registro_exito'));
           resolve(res)
         } else {
           this.popUpManager.showErrorToast(this.translate.instant('opcion.registro_error'));
-          reject(false)
+          reject(new Error('No se pudo completar actualizarParametroPeriodo'));
         }
       },
         (error: any) => {
           console.error(error);
           this.popUpManager.showErrorAlert(this.mensajeError(error?.Status ?? error?.status));
-          reject(error);
+          reject(new Error('Falló la petición de actualizarParametroPeriodo', { cause: error }));
         });
     });
   }
@@ -182,19 +182,19 @@ export class DefinirOpcionProyectoComponent implements OnInit{
   crearParametroPeriodo(body: any) {
     return new Promise((resolve, reject) => {
       this.parametrosService.post('parametro_periodo', body).subscribe((res: any) => {
-        const r = <any>res;
+        const r = res;
         if (r !== null && r.Type !== 'error') {
           this.popUpManager.showSuccessAlert(this.translate.instant('opcion.registro_exito'));
           resolve(res)
         } else {
           this.popUpManager.showErrorToast(this.translate.instant('opcion.registro_error'));
-          reject(false)
+          reject(new Error('No se pudo completar crearParametroPeriodo'));
         }
       },
         (error: any) => {
           console.error(error);
           this.popUpManager.showErrorAlert(this.mensajeError(error?.Status ?? error?.status));
-          reject(error);
+          reject(new Error('Falló la petición de crearParametroPeriodo', { cause: error }));
         });
     });
   }

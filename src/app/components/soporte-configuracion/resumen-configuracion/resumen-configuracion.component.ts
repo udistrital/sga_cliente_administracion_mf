@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Output, ViewChild } from '@angular/core';
 import { FormControl, Validators } from '@angular/forms';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatTableDataSource } from '@angular/material/table';
@@ -73,15 +73,15 @@ export class ResumenConfiguracionComponent {
 
 
   constructor(
-    private popUpManager: PopUpManager,
-    private translate: TranslateService,
-    private sgaMidAdmisiones: SgaAdmisionesMid,
-    private parametrosService: ParametrosService,
-    private inscripcionService: InscripcionService,
-    private projectService: ProyectoAcademicoService,
-    private evaluacionService: EvaluacionInscripcionService,
-    private sgaCalendarioMidService: SgaCalendarioMidServiceService,
-    private sgaDerechoPecunarioMidService: SgaDerechoPecuniarioMidService
+    private readonly popUpManager: PopUpManager,
+    private readonly translate: TranslateService,
+    private readonly sgaMidAdmisiones: SgaAdmisionesMid,
+    private readonly parametrosService: ParametrosService,
+    private readonly inscripcionService: InscripcionService,
+    private readonly projectService: ProyectoAcademicoService,
+    private readonly evaluacionService: EvaluacionInscripcionService,
+    private readonly sgaCalendarioMidService: SgaCalendarioMidServiceService,
+    private readonly sgaDerechoPecunarioMidService: SgaDerechoPecuniarioMidService
   ) { }
 
   async ngOnInit() {
@@ -114,7 +114,7 @@ export class ResumenConfiguracionComponent {
     return new Promise((resolve, reject) => {
       this.parametrosService.get('periodo/?query=CodigoAbreviacion:PA&sortby=Id&order=desc&limit=0')
         .subscribe((res: any) => {
-          const r = <any>res;
+          const r = res;
           if (res !== null && r.Status === '200') {
             this.periodo = res.Data.find((p: any) => p.Activo);
             window.localStorage.setItem('IdPeriodo', String(this.periodo['Id']));
@@ -125,13 +125,13 @@ export class ResumenConfiguracionComponent {
             });
           } else {
             this.popUpManager.showErrorAlert(this.translate.instant('inscripcion.periodo_error'));
-            reject(false);
+            reject(new Error('No se pudo completar cargarPeriodo'));
           }
         },
           (error: HttpErrorResponse) => {
             console.error(error);
             this.popUpManager.showErrorAlert(this.translate.instant('inscripcion.periodo_error'));
-            reject(error);
+            reject(new Error('Falló la petición de cargarPeriodo', { cause: error }));
           });
     });
   }
@@ -141,17 +141,17 @@ export class ResumenConfiguracionComponent {
       this.projectService.get('nivel_formacion?limit=0')
         .subscribe((response: any) => {
           if (response !== null || response !== undefined) {
-            this.nivel_load = <any>response;
+            this.nivel_load = response;
             resolve(response);
           } else {
             this.popUpManager.showErrorAlert(this.translate.instant('ERROR.general'));
-            reject(false);
+            reject(new Error('No se pudo completar loadLevel'));
           }
         },
           (error: HttpErrorResponse) => {
             console.error(error);
             this.popUpManager.showErrorAlert(this.translate.instant('ERROR.general'));
-            reject(error);
+            reject(new Error('Falló la petición de loadLevel', { cause: error }));
           });
     });
   }
@@ -194,13 +194,13 @@ export class ResumenConfiguracionComponent {
             resolve(response.Data);
           } else {
             this.popUpManager.showErrorAlert(this.translate.instant('inscripcion.periodo_error'));
-            reject(false);
+            reject(new Error('No se pudo completar recuperarPeriodo'));
           }
         },
           (error: HttpErrorResponse) => {
             console.error(error);
             this.popUpManager.showErrorAlert(this.translate.instant('inscripcion.periodo_error'));
-            reject(error);
+            reject(new Error('Falló la petición de recuperarPeriodo', { cause: error }));
           });
     });
   }
@@ -212,7 +212,7 @@ export class ResumenConfiguracionComponent {
 
     for (const element of calendario) {
       const mismoNivel = (nivel && element.Nivel === nivel.Id) || element.Nombre.includes(this.selectednivel);
-      if (element.Activo == true && this.nombreP == element.Periodo && mismoNivel) {
+      if (element.Activo && this.nombreP == element.Periodo && mismoNivel) {
         periodo.push(element)
       }
     }
@@ -232,16 +232,16 @@ export class ResumenConfiguracionComponent {
             resolve(response.Data)
           } else if (response.Status !== 200) {
             this.popUpManager.showErrorAlert(this.translate.instant('ERROR.invalidResponse'));
-            reject(false);
+            reject(new Error('No se pudo completar recuperarCalendarioAcademico'));
           } else if (!response.data) {
             this.popUpManager.showErrorAlert(this.translate.instant('ERROR.noData'));
-            reject(false);
+            reject(new Error('No se pudo completar recuperarCalendarioAcademico'));
           }
         },
           (error: HttpErrorResponse) => {
             console.error(error);
             this.popUpManager.showErrorAlert(this.translate.instant('ERROR.noData'));
-            reject(error);
+            reject(new Error('Falló la petición de recuperarCalendarioAcademico', { cause: error }));
           });
     });
   }
@@ -261,45 +261,46 @@ export class ResumenConfiguracionComponent {
             resolve(response.Data)
           } else {
             this.popUpManager.showErrorAlert(this.translate.instant('ERROR.noData'));
-            reject(false);
+            reject(new Error('No se pudo completar recuperarCalendarioPeriodo'));
           }
         },
           (error: HttpErrorResponse) => {
             console.error(error);
             this.popUpManager.showErrorAlert(this.translate.instant('ERROR.noData'));
-            reject(error);
+            reject(new Error('Falló la petición de recuperarCalendarioPeriodo', { cause: error }));
           });
     });
   }
 
   async loadDerechoPecuniarios() {
-    let datosCargados: Concepto[] = [];
+    const datosCargados: Concepto[] = [];
     const periodos: any = await this.recuperarPeriodosVG();
+    const periodosDelAnio = periodos.filter((periodo: any) => periodo.Year == this.FechaGlobal);
 
-    for (let index = 0; index < periodos.length; index++) {
-      if(periodos[index].Year == this.FechaGlobal  ) {
-        const derechos: any = await this.recuperarDerechosPecunarios(periodos[index].Id);
-        var data: any[] = derechos;
-        if (Object.keys(data).length > 0 && Object.keys(data[0]).length > 0) {
-          for (const obj of data) {
-            var concepto = new Concepto();
-            concepto.Id = obj.ParametroId.Id;
-            concepto.Codigo = obj.ParametroId.CodigoAbreviacion;
-            concepto.Nombre = obj.ParametroId.Nombre;
-            concepto.FactorId = obj.Id;
-            concepto.Factor = JSON.parse(obj.Valor).NumFactor;
-            if (JSON.parse(obj.Valor).Costo !== undefined) {
-              concepto.Costo = JSON.parse(obj.Valor).Costo;
-            }
-            datosCargados.push(concepto);
-          }
-        } else {
-          this.popUpManager.showAlert('info', this.translate.instant('soporte.no_conceptos'));
-        }
-        this.derechosPecuniarios = new MatTableDataSource(datosCargados);
-        this.derechosPecuniarios.paginator = this.paginator;
+    for (const periodo of periodosDelAnio) {
+      const data: any = await this.recuperarDerechosPecunarios(periodo.Id);
+      if (Object.keys(data).length > 0 && Object.keys(data[0]).length > 0) {
+        datosCargados.push(...data.map((obj: any) => this.construirConcepto(obj)));
+      } else {
+        this.popUpManager.showAlert('info', this.translate.instant('soporte.no_conceptos'));
       }
+      this.derechosPecuniarios = new MatTableDataSource(datosCargados);
+      this.derechosPecuniarios.paginator = this.paginator;
     }
+  }
+
+  private construirConcepto(obj: any): Concepto {
+    const valor = JSON.parse(obj.Valor);
+    const concepto = new Concepto();
+    concepto.Id = obj.ParametroId.Id;
+    concepto.Codigo = obj.ParametroId.CodigoAbreviacion;
+    concepto.Nombre = obj.ParametroId.Nombre;
+    concepto.FactorId = obj.Id;
+    concepto.Factor = valor.NumFactor;
+    if (valor.Costo !== undefined) {
+      concepto.Costo = valor.Costo;
+    }
+    return concepto;
   }
 
   recuperarDerechosPecunarios(id: any) {
@@ -311,7 +312,7 @@ export class ResumenConfiguracionComponent {
           (error: HttpErrorResponse) => {
             console.error(error);
             this.popUpManager.showErrorAlert(this.translate.instant('ERROR.general'));
-            reject(error);
+            reject(new Error('Falló la petición de recuperarDerechosPecunarios', { cause: error }));
           });
     });
   }
@@ -324,13 +325,13 @@ export class ResumenConfiguracionComponent {
             resolve(response.Data);
           } else {
             this.popUpManager.showErrorAlert(this.translate.instant('ERROR.general'));
-            reject(false);
+            reject(new Error('No se pudo completar recuperarPeriodosVG'));
           }
         },
           (error: HttpErrorResponse) => {
             console.error(error);
             this.popUpManager.showErrorAlert(this.translate.instant('ERROR.general'));
-            reject(error);
+            reject(new Error('Falló la petición de recuperarPeriodosVG', { cause: error }));
           });
     });
   }
@@ -344,13 +345,13 @@ export class ResumenConfiguracionComponent {
             resolve(response);
           } else {
             this.popUpManager.showErrorAlert(this.translate.instant('ERROR.general'));
-            reject(false);
+            reject(new Error('No se pudo completar loadDataCunetaPecuniarios'));
           }
         },
           (error: HttpErrorResponse) => {
             console.error(error);
             this.popUpManager.showErrorAlert(this.translate.instant('ERROR.general'));
-            reject(error);
+            reject(new Error('Falló la petición de loadDataCunetaPecuniarios', { cause: error }));
           });
     });
   }
@@ -381,13 +382,13 @@ export class ResumenConfiguracionComponent {
             resolve(response);
           } else {
             this.popUpManager.showErrorAlert(this.translate.instant('ERROR.general'));
-            reject(false);
+            reject(new Error('No se pudo completar recuperarProyectosCurriculares'));
           }
         },
           (error: HttpErrorResponse) => {
             console.error(error);
             this.popUpManager.showErrorAlert(this.translate.instant('ERROR.general'));
-            reject(error);
+            reject(new Error('Falló la petición de recuperarProyectosCurriculares', { cause: error }));
           });
     });
   }
@@ -407,13 +408,13 @@ export class ResumenConfiguracionComponent {
             resolve(response.Data);
           } else {
             this.popUpManager.showErrorAlert(this.translate.instant('ERROR.general'));
-            reject(false);
+            reject(new Error('No se pudo completar recuperarAdmision'));
           }
         },
           (error: HttpErrorResponse) => {
             console.error(error);
             this.popUpManager.showErrorAlert(this.translate.instant('ERROR.general'));
-            reject(error);
+            reject(new Error('Falló la petición de recuperarAdmision', { cause: error }));
           });
     });
   }
@@ -440,7 +441,7 @@ export class ResumenConfiguracionComponent {
           (error: HttpErrorResponse) => {
             console.error(error);
             this.popUpManager.showErrorAlert(this.translate.instant('ERROR.general'));
-            reject(error);
+            reject(new Error('Falló la petición de recuperarRequisitoPrograma', { cause: error }));
           });
     });
   }
@@ -454,11 +455,11 @@ export class ResumenConfiguracionComponent {
             this.tiposInscrip = response;
             resolve(this.tiposInscrip);
           } else {
-            reject({ TipoInscrip: "Bad answer" });
+            reject(new Error('Respuesta inválida en cargarTipoInscripcion'));
           }
         },
           (error: HttpErrorResponse) => {
-            reject({ TipoInscrip: error });
+            reject(new Error('Falló la petición de cargarTipoInscripcion', { cause: error }));
           });
     });
   }
@@ -471,18 +472,21 @@ export class ResumenConfiguracionComponent {
       for (const inscripcion of tiposInscripcion) {
         const tags: any = await this.recuperarTagsdependencia(this.periodo.Id, element.Id, inscripcion.Id);
         if (Object.keys(tags[0]).length > 0) {
-          const data = JSON.parse(tags[0].ListaTags);
-          for (const key in data) {
-            if (data.hasOwnProperty(key) && this.tagsObject.hasOwnProperty(key)) {
-              const value = data[key];
-              if (value.selected) {
-                this.tagsObject[key].selected = true;
-              }
-              if (value.required) {
-                this.tagsObject[key].required = true;
-              }
-            }
-          }
+          this.marcarTags(JSON.parse(tags[0].ListaTags));
+        }
+      }
+    }
+  }
+
+  private marcarTags(data: any) {
+    for (const key in data) {
+      if (data.hasOwnProperty(key) && this.tagsObject.hasOwnProperty(key)) {
+        const value = data[key];
+        if (value.selected) {
+          this.tagsObject[key].selected = true;
+        }
+        if (value.required) {
+          this.tagsObject[key].required = true;
         }
       }
     }
@@ -496,13 +500,13 @@ export class ResumenConfiguracionComponent {
             resolve(response.Data);
           } else {
             this.popUpManager.showAlert(this.translate.instant('soporte.definicion_suite_inscripcion_programa'), this.translate.instant('soporte.no_tiene_suite'));
-            reject(false);
+            reject(new Error('No se pudo completar recuperarTagsdependencia'));
           }
         },
           (error: HttpErrorResponse) => {
             console.error(error);
             this.popUpManager.showErrorAlert(this.translate.instant('ERROR.general'));
-            reject(error);
+            reject(new Error('Falló la petición de recuperarTagsdependencia', { cause: error }));
           });
     });
   }

@@ -1,8 +1,6 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { environment } from './../../environments/environment';
-import { catchError } from 'rxjs/operators';
-import { throwError } from 'rxjs';
 import { RequestManager } from '../managers/requestManager';
 
 const httpOptions = {
@@ -22,7 +20,7 @@ const path = environment.SGA_MID_SERVICE;
 @Injectable()
 export class SgaMidService {
 
-  constructor(private requestManager: RequestManager, private http: HttpClient) {
+  constructor(private readonly requestManager: RequestManager, private readonly http: HttpClient) {
     this.requestManager.setPath('SGA_MID_SERVICE');
   }
   get(endpoint: any):any {
