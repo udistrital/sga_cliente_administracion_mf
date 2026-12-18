@@ -8,6 +8,7 @@ import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { PopUpManager } from '../../../managers/popUpManager';
 import { TranslateService } from '@ngx-translate/core';
+import { PermisosService } from '../../../services/permisos.service';
 
 @Component({
     selector: 'app-soporte-configuracion',
@@ -19,23 +20,26 @@ export class SoporteConfiguracionComponent {
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
-  
+
   soporte: boolean = true
   resumen: boolean = false
   folderTagtoReload!: string;
   dataSource = new MatTableDataSource<any>
   columns = ["orden", "convocatoria", "generacion", "usuario", "+"]
+  puedeGenerar: boolean = false;
 
 
 
   constructor(
-    private dialog: MatDialog, 
+    private dialog: MatDialog,
     private admisionServices: SgaAdmisionesMid,
     private popUpManager: PopUpManager,
     private translate: TranslateService,
+    private permisosService: PermisosService,
   ) { }
 
   ngOnInit() {
+    this.permisosService.tienePermiso('Generar_Soporte_Configuracion').then(puedeGenerar => this.puedeGenerar = puedeGenerar);
     this.dataSource = new MatTableDataSource([{ orden: 1, convocatoria: "2024-1", generacion: "2021", usuario: "admin" }])
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;
@@ -61,16 +65,16 @@ export class SoporteConfiguracionComponent {
   async documento(option: string) {
     const soporte: any = await this.recuperarSoporte();
     if (option == "ver") {
-      this.VisualizarPdf(soporte.data.pdf);
+      this.VisualizarPdf(soporte.Data.pdf);
     } else {
-      this.downloadPdf(soporte.data.pdf, "Soporte.pdf");
+      this.downloadPdf(soporte.Data.pdf, "Soporte.pdf");
     }
   }
 
   recuperarSoporte() {
     return new Promise((resolve, reject) => {
-      this.admisionServices.get("/admision/soporte/40/2").subscribe((res: any) => {
-        if (res.status == 200 && res.success == true) {
+      this.admisionServices.get("admision/soporte/40/2").subscribe((res: any) => {
+        if (res.Status == 200 && res.Success == true) {
           resolve(res);
         } else {
           this.popUpManager.showErrorToast(this.translate.instant('ERROR.general'));
@@ -113,11 +117,8 @@ export class SoporteConfiguracionComponent {
   }
 
   visualizarSoporte(valor: boolean) {
-    console.log("fds")
-    console.log(this.soporte)
     this.soporte = !valor
     this.resumen = valor
-    console.log(this.soporte)
   }
 
   applyFilter(event: Event) {
