@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { environment } from '../../environments/environment';
-import { catchError, map } from 'rxjs/operators';
+import { catchError } from 'rxjs/operators';
 import { HttpErrorManager } from './errorManager';
 
 /**
@@ -17,7 +17,7 @@ import { HttpErrorManager } from './errorManager';
 export class RequestManager {
   private path!: any;
   public httpOptions: any;
-  constructor(private http: HttpClient, private errManager: HttpErrorManager) {
+  constructor(private readonly http: HttpClient, private readonly errManager: HttpErrorManager) {
     const acces_token = window.localStorage.getItem('access_token');
     if (acces_token !== null) {
       this.httpOptions = {
@@ -45,13 +45,6 @@ export class RequestManager {
    */
   get(endpoint: any) {
     return this.http.get<any>(`${this.path}${endpoint}`, this.httpOptions).pipe(
-      map((res) => {
-        if (res.hasOwnProperty('Body')) {
-          return res;
-        } else {
-          return res;
-        }
-      }),
       catchError(this.errManager.handleError.bind(this))
     );
   }

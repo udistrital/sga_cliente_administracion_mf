@@ -17,8 +17,7 @@ import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/materia
 import { MatPaginatorIntl, MatPaginatorModule } from '@angular/material/paginator';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { ReactiveFormsModule } from '@angular/forms';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
@@ -33,8 +32,6 @@ import { TranslateHttpLoader } from '@ngx-translate/http-loader';
 import { environment } from '../environments/environment';
 import { TranslateLoader, TranslateModule } from '@ngx-translate/core';
 import { StoreModule } from '@ngrx/store';
-import { DynamicFormComponent } from './components/dynamic-form/dynamic-form.component';
-import { AnyService } from './services/any.service';
 import { InscripcionService } from './services/inscripcion.service';
 import { ProyectoAcademicoService } from './services/proyecto_academico.service';
 import { SpinnerUtilInterceptor, SpinnerUtilModule } from 'spinner-util';
@@ -65,7 +62,6 @@ export function createTranslateLoader(http: HttpClient) {
 @NgModule({
   declarations: [
     AppComponent,
-    DynamicFormComponent,
     CrudTipoInscripcionComponent,
     ListTipoInscripcionComponent,
     SoporteConfiguracionComponent,
@@ -119,7 +115,6 @@ export function createTranslateLoader(http: HttpClient) {
     AuthGuard,
     { provide: MAT_DIALOG_DATA, useValue: {} },
     { provide: MatDialogRef, useValue: {} },
-    AnyService,
     InscripcionService,
     ProyectoAcademicoService,
     EvaluacionInscripcionService,

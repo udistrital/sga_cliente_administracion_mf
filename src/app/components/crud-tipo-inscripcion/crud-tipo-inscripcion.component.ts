@@ -32,11 +32,11 @@ export class CrudTipoInscripcionComponent {
   @Output() cancelar = new EventEmitter<void>();
 
   constructor(
-    private fb: FormBuilder,
-    private translate: TranslateService,
-    private inscripcionService: InscripcionService,
-    private projectService: ProyectoAcademicoService,
-    private popUpManager: PopUpManager) {
+    private readonly fb: FormBuilder,
+    private readonly translate: TranslateService,
+    private readonly inscripcionService: InscripcionService,
+    private readonly projectService: ProyectoAcademicoService,
+    private readonly popUpManager: PopUpManager) {
     this.form = this.fb.group({
       Nombre: ['', Validators.required],
       Descripcion: ['', Validators.required],
